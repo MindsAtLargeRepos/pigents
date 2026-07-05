@@ -6,6 +6,10 @@
 #
 #   kubectl create namespace pigents
 #   kubectl create secret generic pigents-env --from-env-file=.env -n pigents
+#
+# Caveat: unlike dotenv readers, kubectl keeps quotes literally — remove the
+# single quotes around PIGENTS_ADMIN_PASSWORD_HASH from the generated .env
+# before creating the secret, or the hash will not match at login.
 #   kubectl apply -k deploy/k8s/base
 #
 # Copy deploy/k8s/overlays/example to rename/add agents or change the image.

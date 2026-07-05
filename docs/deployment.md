@@ -89,6 +89,10 @@ kubectl create secret generic pigents-env --from-env-file=.env -n pigents
 kubectl apply -k deploy/k8s/base
 ```
 
+One caveat when reusing a `pigents init`-generated `.env`: kubectl keeps
+quotes literally (dotenv readers strip them), so remove the single quotes
+around `PIGENTS_ADMIN_PASSWORD_HASH` before creating the secret.
+
 The base gives you: the namespace, a `migrate` Job, the dashboard
 (Deployment + Service + an example Ingress), one agent (`alice`), and the two
 gateways at `replicas: 0` — scale them up after `pigents identity set`. All

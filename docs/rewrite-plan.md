@@ -26,7 +26,7 @@ script (`./quickstart.sh`), and has a working instance.
 | 4 — Dashboard decomposition | Split `dashboard/app.py` (~monolith) into `routers/` + `deps.py` + app factory; `sse.py` shared LISTEN broadcaster (R4); htmx 2.0.x upgrade + template audit; `/healthz` | 2 & 3 | ✅ done | `79d64a0` |
 | 5 — Packaging & deployment | Dockerfile (non-root, pinned, py3.12), `docker-compose.yml` + profiles + `quickstart.sh` + `.env.example`, systemd units, `deploy/k8s/` kustomize, Caddyfile | 1 (∥ with 4) | ✅ done | `6fea0b3` |
 | 6 — Tests & CI | `tests/unit/` (zero-infra) vs `tests/integration/` split + feature-wise renames, integration conftest on `PIGENTS_TEST_DATABASE_URL`, `ci.yml` (ruff full + mypy + unit matrix + integration w/ pg service + docker build + secret-grep gate), `release.yml` (multi-arch GHCR), dependabot | incremental after 1; gates release | ✅ done | `92e8b0a` |
-| **7 — Docs & release** | Doc set below, README, CHANGELOG `0.2.0`, first GHCR release, author redeploys POC cluster from public artifacts | 5 | 🔶 docs done, release pending | |
+| **7 — Docs & release** | Doc set below, README, CHANGELOG `0.2.0`, first GHCR release, author redeploys POC cluster from public artifacts | 5 | ✅ done | `85d8f24` |
 
 Critical path: 0 → 1 → 2 → 4 → 7. Parallel allowed: 2∥3, 4∥5, 6 overlaps everything post-1.
 
@@ -36,7 +36,7 @@ passing and the app bootable.
 
 ---
 
-## Phase 7 — Docs & release (🔶 in progress) — checklist
+## Phase 7 — Docs & release (✅ done, `85d8f24` + fixes `771d607`) — checklist
 
 - [x] **README.md** rewritten: quickstart (`./quickstart.sh` + profiles),
       architecture diagram, doc index, CLI overview — all stale POC content
@@ -57,11 +57,22 @@ passing and the app bootable.
       rest, dashboard auth, sandbox non-goals, provision-role.
 - [x] **docs/development.md** + **CONTRIBUTING.md** + **SECURITY.md**
       (private vulnerability reporting) + **CHANGELOG.md** (`0.2.0`).
-- [ ] **First public release**: public repo `pigents` (fresh history per the
-      locked clean-break decision), tag `v0.2.0` → release.yml publishes the
-      multi-arch image to GHCR, package made publicly pullable.
-- [ ] **Acceptance**: author redeploys the POC cluster from the public
-      artifacts (GHCR image + deploy/k8s).
+- [x] **First public release** (2026-07-05): public repo
+      `MindsAtLargeRepos/pigents` created with a fresh single-commit history
+      (the private dev repo's history predates the secret hygiene and stays
+      private); tag `v0.2.0` → release.yml published the multi-arch image to
+      GHCR; verified anonymously pullable.
+- [x] **Acceptance — POC cluster redeployed from public artifacts**: fresh
+      clone of the public repo → `poc-cluster` kustomize overlay (persona
+      trio + NodePort 30800 + Ollama DaemonSet) against a fresh DB (old POC
+      data preserved in schema `poc` on the same database). Verified: migrate
+      Job, login gate (anonymous 303 / wrong 401 / correct 200), 3 agents
+      online, chat round-trip through local qwen2.5 inference, 3 Slack bots
+      reconnected (identities re-encrypted under a new master key).
+      **Two bugs found and fixed** (`771d607`): Kubernetes service links
+      clobbered `PIGENTS_DASHBOARD_PORT` (now `enableServiceLinks: false`
+      everywhere), and the example overlay dropped extra agents into the
+      `default` namespace (missing `namespace:`).
 
 ## Phase 6 — Tests & CI (✅ done, `92e8b0a`) — checklist
 

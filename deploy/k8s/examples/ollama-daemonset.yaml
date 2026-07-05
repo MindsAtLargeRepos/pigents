@@ -22,6 +22,9 @@ spec:
       labels:
         app.kubernetes.io/name: ollama
     spec:
+      # Kubernetes service links inject PIGENTS_DASHBOARD_* env vars (from the
+      # pigents-dashboard Service) that collide with real settings — keep off.
+      enableServiceLinks: false
       containers:
         - name: ollama
           image: ollama/ollama:0.31.1

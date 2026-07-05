@@ -14,6 +14,9 @@ spec:
       labels:
         app.kubernetes.io/name: pigents-agent-mac
     spec:
+      # Kubernetes service links inject PIGENTS_DASHBOARD_* env vars (from the
+      # pigents-dashboard Service) that collide with real settings — keep off.
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -65,6 +68,9 @@ spec:
       labels:
         app.kubernetes.io/name: pigents-agent-charlie
     spec:
+      # Kubernetes service links inject PIGENTS_DASHBOARD_* env vars (from the
+      # pigents-dashboard Service) that collide with real settings — keep off.
+      enableServiceLinks: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
