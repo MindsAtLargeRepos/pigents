@@ -1,7 +1,7 @@
 # Pigents runtime image — one image for every process type; select with the
 # command: `dashboard` (default), `agent`, `gateway --platform …`, or any
 # one-shot (`init`, `db upgrade`, `seed`, …). Multi-arch (amd64/arm64).
-FROM python:3.12-slim-bookworm
+FROM python:3.14-slim-bookworm
 
 # uv pinned by minor version (Dependabot bumps this).
 COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /uvx /usr/local/bin/
