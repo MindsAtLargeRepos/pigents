@@ -1,0 +1,22 @@
+<tr id="memory-row-{{ m.id }}">
+  <td class="mono">{{ m.namespace }}</td>
+  <td class="mono">{{ m.key }}</td>
+  <td colspan="2">
+    <form hx-post="/agents/{{ agent_id }}/memory/{{ m.id }}/edit"
+          hx-swap="outerHTML"
+          hx-target="#memory-row-{{ m.id }}">
+      <textarea name="value" rows="3"
+        style="width:100%;font-family:ui-monospace,monospace;font-size:12px;border:1px solid #e4e4e7;border-radius:4px;padding:6px">{{ m.value | tojson }}</textarea>
+      <div style="margin-top:4px;display:flex;gap:6px">
+        <button type="submit" class="btn-sm">Save</button>
+        <button type="button" class="btn-sm btn-ghost"
+          hx-get="/agents/{{ agent_id }}/memory/{{ m.id }}/row"
+          hx-swap="outerHTML"
+          hx-target="#memory-row-{{ m.id }}">
+          Cancel
+        </button>
+      </div>
+    </form>
+  </td>
+  <td></td>
+</tr>

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<form class="filters" method="get" action="/messages">
+  <select name="direction">
+    <option value="">All directions</option>
+    <option value="inbound"  {% if filter_direction == "inbound"  %}selected{% endif %}>inbound</option>
+    <option value="outbound" {% if filter_direction == "outbound" %}selected{% endif %}>outbound</option>
+  </select>
+  <select name="platform">
+    <option value="">All platforms</option>
+    <option value="slack"    {% if filter_platform == "slack"    %}selected{% endif %}>slack</option>
+    <option value="telegram" {% if filter_platform == "telegram" %}selected{% endif %}>telegram</option>
+  </select>
+  <button type="submit">Filter</button>
+  {% if filter_direction or filter_platform %}
+  <a href="/messages" class="muted" style="font-size:var(--text-sm)">Clear</a>
+  {% endif %}
+</form>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>Dir</th>
+        <th>Platform</th>
+        <th>From</th>
+        <th>To</th>
+        <th>Message</th>
+        <th>Delivered</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in messages %}
+      <tr>
+        <td class="mono">{{ m.created_at.strftime("%m-%d %H:%M") }}</td>
+        <td>
+          {% if m.direction == "inbound" %}
+            <span class="badge badge-info">inbound</span>
+          {% else %}
+            <span class="badge badge-success">outbound</span>
+          {% endif %}
+        </td>
+        <td>{{ m.platform or "agent" }}</td>
+        <td>{{ m.from_agent_name or "human" }}</td>
+        <td>{{ m.to_agent_name or "all" }}</td>
+        <td class="trunc mono" title="{{ m.content }}">
+          {% set txt = m.content.text if m.content is mapping and m.content.text is defined else m.content | string %}
+          {{ txt | truncate(100) }}
+        </td>
+        <td class="mono">
+          {% if m.delivered_at %}
+            {{ m.delivered_at.strftime("%H:%M") }}
+          {% elif m.direction == "outbound" %}
+            <span class="muted">pending</span>
+          {% else %}
+            —
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="muted" style="text-align:center">No messages found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if page > 1 or has_next %}
+<div class="pagination">
+  {% set qs = "" %}
+  {% if filter_direction %}{% set qs = qs + "direction=" + filter_direction + "&" %}{% endif %}
+  {% if filter_platform %}{% set qs = qs + "platform=" + filter_platform + "&" %}{% endif %}
+  {% if page > 1 %}
+  <a href="/messages?{{ qs }}page={{ page - 1 }}" class="btn btn-ghost btn-sm">← Previous</a>
+  {% endif %}
+  <span class="pagination-info">Page {{ page }}</span>
+  {% if has_next %}
+  <a href="/messages?{{ qs }}page={{ page + 1 }}" class="btn btn-ghost btn-sm">Next →</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

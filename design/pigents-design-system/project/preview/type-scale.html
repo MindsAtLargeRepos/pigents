@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="_card.css">
+<style>
+  .row-spec { display: flex; align-items: baseline; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--color-border); }
+  .row-spec:last-child { border-bottom: none; }
+  .row-spec .tag { font-family: var(--font-mono); font-size: 11px; color: var(--color-muted); min-width: 90px; }
+  .row-spec .sample { flex: 1; }
+  .row-spec .px { font-family: var(--font-mono); font-size: 11px; color: var(--color-muted); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="row-spec"><span class="tag">--text-2xl</span><span class="sample" style="font-size:30px;font-weight:600">Pigents</span><span class="px">30 / 600</span></div>
+  <div class="row-spec"><span class="tag">--text-xl</span><span class="sample" style="font-size:24px;font-weight:700">1,243,891</span><span class="px">24 / 700</span></div>
+  <div class="row-spec"><span class="tag">--text-lg</span><span class="sample" style="font-size:20px;font-weight:600">Agents</span><span class="px">20 / 600 · h1</span></div>
+  <div class="row-spec"><span class="tag">--text-md</span><span class="sample" style="font-size:16px;font-weight:600">Configuration</span><span class="px">16 / 600 · h2</span></div>
+  <div class="row-spec"><span class="tag">--text-base</span><span class="sample" style="font-size:14px">Body text — the default for cells, inputs, and primary buttons.</span><span class="px">14 / 400</span></div>
+  <div class="row-spec"><span class="tag">--text-sm</span><span class="sample" style="font-size:12px;color:var(--color-muted)">Form help, secondary text, btn-sm.</span><span class="px">12 / 400</span></div>
+  <div class="row-spec"><span class="tag">--text-xs</span><span class="sample" style="font-size:11px;color:var(--color-muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600">Label caps · badges</span><span class="px">11 / 600</span></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<div class="card-grid"
+     id="agent-grid"
+     hx-get="/api/overview/agents"
+     hx-trigger="every 10s"
+     hx-swap="outerHTML">
+  {% for a in agents %}
+  <a href="/agents/{{ a.id }}" class="agent-card">
+    <div class="agent-card-header">
+      <span class="avatar">{{ a.initials }}</span>
+      <span class="badge badge-{{ a.health }}">{{ a.health }}</span>
+    </div>
+    <div class="agent-name">{{ a.name }}</div>
+    <div class="agent-task muted">
+      {%- if a.current_task -%}{{ a.current_task }}{%- else -%}Idle{%- endif -%}
+    </div>
+    <div class="agent-meta">
+      {% if a.seconds_in_state and a.current_task %}
+      <span class="agent-meta-item" title="Time in current state">⏱ {{ a.seconds_in_state }}</span>
+      {% endif %}
+      {% if a.last_response %}
+      <span class="agent-meta-item" title="Last task response time">↩ {{ a.last_response }}</span>
+      {% endif %}
+      <span class="agent-meta-item" title="Tokens used (local / cloud)">
+        ◧ {{ a.local_tokens }}L / {{ a.cloud_tokens }}C
+      </span>
+    </div>
+    <div class="agent-hb muted">{{ a.heartbeat_delta }}</div>
+  </a>
+  {% else %}
+  <p class="muted">No agents registered yet.</p>
+  {% endfor %}
+</div>

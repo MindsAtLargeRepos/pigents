@@ -1,0 +1,176 @@
+# Pigents — Docker Compose deployment (the primary install path).
+#
+# First run:        ./quickstart.sh        (generates .env, builds, starts)
+# Subsequent runs:  docker compose up -d
+#
+# Requires a .env file (created by quickstart.sh / `pigents init`) providing
+# POSTGRES_PASSWORD, PIGENTS_DATABASE_URL, PIGENTS_MASTER_KEY,
+# PIGENTS_SESSION_SECRET, and PIGENTS_ADMIN_PASSWORD_HASH — see .env.example.
+#
+# Optional profiles (enable with COMPOSE_PROFILES=a,b or --profile):
+#   ollama     local LLM inference sidecar (agents default to it)
+#   trio       three persona agents (dennis, mac, charlie) alongside alice
+#   slack      Slack gateway   (after `pigents identity set --platform slack`)
+#   telegram   Telegram gateway
+#   tls        Caddy TLS termination on :443 — set PIGENTS_DOMAIN and
+#              PIGENTS_COOKIE_SECURE=true in .env
+
+# Distinct project name — keeps this stack isolated from docker-compose.test.yml.
+name: pigents
+
+x-pigents-image: &pigents-image
+  image: ${PIGENTS_IMAGE:-ghcr.io/mindsatlargerepos/pigents:0.2.0}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: pigents
+      POSTGRES_DB: pigents
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?no .env found — run ./quickstart.sh (or `pigents init`) first}
+    volumes:
+      - pigents-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pigents -d pigents"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  # One-shot: apply migrations, then seed the bundled personas (idempotent).
+  migrate:
+    <<: *pigents-image
+    entrypoint: []
+    command: ["sh", "-c", "pigents db upgrade && pigents seed --personas personas"]
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  dashboard:
+    <<: *pigents-image
+    build: .
+    command: ["dashboard"]
+    env_file: .env
+    ports:
+      - "8800:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  agent:
+    <<: *pigents-image
+    command: ["agent"]
+    env_file: .env
+    environment:
+      PIGENTS_AGENT_NAME: ${PIGENTS_AGENT_NAME:-alice}
+      PIGENTS_OLLAMA_URL: ${PIGENTS_OLLAMA_URL:-http://ollama:11434}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # --- profile: trio — the three bundled personas -------------------------
+  agent-dennis:
+    <<: *pigents-image
+    profiles: ["trio"]
+    command: ["agent"]
+    env_file: .env
+    environment:
+      PIGENTS_AGENT_NAME: dennis
+      PIGENTS_OLLAMA_URL: ${PIGENTS_OLLAMA_URL:-http://ollama:11434}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  agent-mac:
+    <<: *pigents-image
+    profiles: ["trio"]
+    command: ["agent"]
+    env_file: .env
+    environment:
+      PIGENTS_AGENT_NAME: mac
+      PIGENTS_OLLAMA_URL: ${PIGENTS_OLLAMA_URL:-http://ollama:11434}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  agent-charlie:
+    <<: *pigents-image
+    profiles: ["trio"]
+    command: ["agent"]
+    env_file: .env
+    environment:
+      PIGENTS_AGENT_NAME: charlie
+      PIGENTS_OLLAMA_URL: ${PIGENTS_OLLAMA_URL:-http://ollama:11434}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # --- profile: ollama — local inference (agents auto-pull their model) ---
+  ollama:
+    profiles: ["ollama"]
+    image: ollama/ollama:0.31.1
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  # --- profiles: slack / telegram — chat gateways --------------------------
+  gateway-slack:
+    <<: *pigents-image
+    profiles: ["slack"]
+    command: ["gateway", "--platform", "slack"]
+    env_file: .env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  gateway-telegram:
+    <<: *pigents-image
+    profiles: ["telegram"]
+    command: ["gateway", "--platform", "telegram"]
+    env_file: .env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # --- profile: tls — HTTPS in front of the dashboard ----------------------
+  caddy:
+    profiles: ["tls"]
+    image: caddy:2.11.4-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      PIGENTS_DOMAIN: ${PIGENTS_DOMAIN:-localhost}
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - dashboard
+    restart: unless-stopped
+
+volumes:
+  pigents-pgdata:
+  ollama-models:
+  caddy-data:
+  caddy-config:

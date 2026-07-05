@@ -1,0 +1,373 @@
+{% extends "base.html" %}
+{% block title %}{{ agent.name }}{% endblock %}
+{% block content %}
+<a class="back-link" href="/agents">&larr; All Agents</a>
+<p style="color:var(--color-muted);margin-bottom:var(--space-5)">{{ agent.role }}</p>
+
+<!-- Token usage cards (always visible) -->
+<div class="stat-row" style="margin-bottom:var(--space-6)">
+  <div class="stat-card">
+    <div class="label">Local Tokens</div>
+    <div class="value">{{ "{:,}".format(local_tokens) }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Cloud Tokens</div>
+    <div class="value">{{ "{:,}".format(cloud_tokens) }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Total Tokens</div>
+    <div class="value">{{ "{:,}".format(local_tokens + cloud_tokens) }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Recent Latency</div>
+    <div class="value"
+         hx-get="/api/agents/{{ agent.id }}/stats/latency"
+         hx-trigger="load, every 60s"
+         hx-swap="innerHTML">—</div>
+  </div>
+</div>
+
+<!-- Tab bar -->
+<div class="tabs" role="tablist">
+  <button class="tab" data-tab="config"       role="tab" onclick="activateTab('config')">Config</button>
+  <button class="tab" data-tab="instructions" role="tab" onclick="activateTab('instructions')">Instructions</button>
+  <button class="tab" data-tab="memory"       role="tab" onclick="activateTab('memory')">Memory</button>
+  <button class="tab" data-tab="bot"          role="tab" onclick="activateTab('bot')">Bot Identities</button>
+  <button class="tab" data-tab="chat"         role="tab" onclick="activateTab('chat')">Chat</button>
+</div>
+
+<!-- ── Config ──────────────────────────────────────────────────────────── -->
+<div class="tab-panel" id="tab-config" role="tabpanel">
+  {% if not master_key_set %}
+  <div class="card" style="margin-bottom:var(--space-4);border-left:3px solid var(--color-warning,#d97706);background:var(--color-warning-bg,#fffbeb)">
+    <div style="display:flex;align-items:flex-start;gap:8px">
+      <span style="font-size:16px;line-height:1.2">⚠</span>
+      <div style="font-size:13px;line-height:1.5;color:var(--color-text)">
+        <strong>PIGENTS_MASTER_KEY is not set.</strong>
+        Any cloud API key or bot token you save will be stored
+        <strong>unencrypted</strong> in the database. Set the master key on the
+        dashboard deployment to enable encryption.
+      </div>
+    </div>
+  </div>
+  {% endif %}
+  <div class="card">
+    <form method="post" action="/agents/{{ agent.id }}/edit">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Role</label>
+          <input type="text" name="role" value="{{ agent.role }}" required>
+        </div>
+        <div class="form-group">
+          <label>Heartbeat Interval (s)</label>
+          <input type="number" name="heartbeat_interval" value="{{ agent.heartbeat_interval }}" min="5" max="3600">
+        </div>
+        <div class="form-group">
+          <label>Local Context Budget (tokens)</label>
+          <input type="number" name="local_context_budget"
+            value="{{ agent.local_context_budget if agent.local_context_budget is not none else '' }}"
+            min="256" max="8192" placeholder="1500">
+          <span style="font-size:11px;color:var(--color-muted);margin-top:2px">Max tokens for instruction-file context on local tasks. Leave blank for default (1500).</span>
+        </div>
+        <div class="form-group">
+          <label>Local Max Reply Tokens</label>
+          <input type="number" name="local_max_tokens"
+            value="{{ agent.local_max_tokens if agent.local_max_tokens is not none else '' }}"
+            min="32" max="2048" placeholder="256">
+          <span style="font-size:11px;color:var(--color-muted);margin-top:2px">Generation cap (num_predict) for local replies. ~4 tok/s on a Pi 4 — 256 tokens ≈ 60 s. Leave blank for default (256).</span>
+        </div>
+        <div class="form-group">
+          <label>Local Model</label>
+          <select name="local_model">
+            <option value="" {% if not agent.local_model %}selected{% endif %}>— use environment default —</option>
+            {% for model in available_local_models %}
+            <option value="{{ model }}" {% if agent.local_model == model %}selected{% endif %}>{{ model }}</option>
+            {% endfor %}
+            {% if agent.local_model and agent.local_model not in available_local_models %}
+            <option value="{{ agent.local_model }}" selected>{{ agent.local_model }} (not installed)</option>
+            {% endif %}
+          </select>
+          <span style="font-size:11px;color:var(--color-muted);margin-top:2px">
+            Runs on this agent's Ollama node:
+            <code>{{ ollama_host or 'default (environment)' }}</code>.
+            Only models installed there will work.
+          </span>
+        </div>
+        <div class="form-group">
+          <label>Cloud Model</label>
+          <input type="hidden" name="cloud_provider" id="cloud_provider_hidden" value="{{ agent.cloud_provider or '' }}">
+          <select name="cloud_model" id="cloud_model_select" onchange="updateCloudProvider(this)">
+            <option value="" {% if not agent.cloud_model %}selected{% endif %}>— none —</option>
+            <optgroup label="Anthropic">
+              <option value="claude-haiku-4-5-20251001" data-provider="anthropic" {% if agent.cloud_model == "claude-haiku-4-5-20251001" %}selected{% endif %}>Claude Haiku 4.5</option>
+              <option value="claude-sonnet-4-6" data-provider="anthropic" {% if agent.cloud_model == "claude-sonnet-4-6" %}selected{% endif %}>Claude Sonnet 4.6</option>
+              <option value="claude-opus-4-7" data-provider="anthropic" {% if agent.cloud_model == "claude-opus-4-7" %}selected{% endif %}>Claude Opus 4.7</option>
+            </optgroup>
+            <optgroup label="OpenAI">
+              <option value="gpt-4o-mini" data-provider="openai" {% if agent.cloud_model == "gpt-4o-mini" %}selected{% endif %}>GPT-4o mini</option>
+              <option value="gpt-4o" data-provider="openai" {% if agent.cloud_model == "gpt-4o" %}selected{% endif %}>GPT-4o</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>API Key (leave blank to keep)</label>
+          <input type="password" name="cloud_api_key" value="" autocomplete="new-password"
+            {% if has_api_key %}placeholder="••••••••"{% else %}placeholder="not set"{% endif %}>
+        </div>
+        <div class="form-group" style="grid-column: span 2">
+          <label>Enabled Skills</label>
+          {% if all_skills %}
+          <div style="display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:4px">
+            {% for skill in all_skills %}
+            <label style="flex-direction:row;align-items:center;gap:6px;cursor:pointer;font-size:13px;text-transform:none;letter-spacing:0">
+              <input type="checkbox" name="enabled_skills" value="{{ skill }}"
+                {% if skill in agent.enabled_skills %}checked{% endif %}>
+              <code>{{ skill }}</code>
+            </label>
+            {% endfor %}
+          </div>
+          {% else %}
+          <span style="font-size:11px;color:var(--color-muted);margin-top:2px">
+            No skills are registered.
+          </span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Instructions ─────────────────────────────────────────────────────── -->
+<div class="tab-panel" id="tab-instructions" role="tabpanel">
+  {% for filename in instruction_files %}
+  {% set content = instructions.get(filename, '') %}
+  <div class="card" style="margin-bottom:var(--space-4)">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-3)">
+      <span style="font-size:14px;font-weight:var(--weight-semibold);font-family:var(--font-mono)">{{ filename }}</span>
+      <span id="status-{{ filename | replace('.', '-') }}"></span>
+    </div>
+    <form hx-patch="/api/agents/{{ agent.id }}/instructions/{{ filename }}"
+          hx-target="#status-{{ filename | replace('.', '-') }}"
+          hx-swap="innerHTML">
+      <textarea name="content"
+                style="width:100%;min-height:180px;font-family:var(--font-mono);font-size:13px;resize:vertical;padding:var(--space-3);border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);color:var(--color-text);box-sizing:border-box"
+                placeholder="Empty — agent will use no {{ filename }} context.">{{ content }}</textarea>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- ── Memory ───────────────────────────────────────────────────────────── -->
+<div class="tab-panel" id="tab-memory" role="tabpanel">
+  {% if memory %}
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Namespace</th>
+            <th>Key</th>
+            <th>Value</th>
+            <th>Updated</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in memory %}
+          {% include "_memory_row.html" %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <p style="color:var(--color-muted);font-size:13px">No memory entries.</p>
+  {% endif %}
+</div>
+
+<!-- ── Bot Identities ───────────────────────────────────────────────────── -->
+<div class="tab-panel" id="tab-bot" role="tabpanel">
+
+  <!-- Slack -->
+  <div class="card" style="margin-bottom:var(--space-4)">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:var(--space-4)">
+      <span style="font-size:14px;font-weight:var(--weight-semibold)">Slack</span>
+      {% set slack = bot_identities.get('slack') %}
+      {% if slack %}
+        {% if slack['enabled'] %}
+        <span class="badge badge-online">enabled</span>
+        {% else %}
+        <span class="badge badge-offline">disabled</span>
+        {% endif %}
+      {% else %}
+      <span class="badge badge-offline">not configured</span>
+      {% endif %}
+    </div>
+    <form method="post" action="/agents/{{ agent.id }}/bot-identity">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="platform" value="slack">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Bot Token (xoxb-…)</label>
+          <input type="password" name="bot_token" value="" autocomplete="new-password"
+            placeholder="{{ 'configured — leave blank to keep' if slack and slack['has_bot_token'] else 'not set' }}">
+        </div>
+        <div class="form-group">
+          <label>App Token (xapp-…)</label>
+          <input type="password" name="app_token" value="" autocomplete="new-password"
+            placeholder="{{ 'configured — leave blank to keep' if slack and slack['has_app_token'] else 'not set' }}">
+        </div>
+        <div class="form-group" style="justify-content:flex-end">
+          <label style="flex-direction:row;align-items:center;gap:6px;cursor:pointer;font-size:13px;text-transform:none;letter-spacing:0">
+            <input type="checkbox" name="enabled" value="true" {% if slack and slack['enabled'] %}checked{% endif %}>
+            Enabled
+          </label>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save Slack</button>
+      </div>
+    </form>
+    {% if slack %}
+    <form method="post" action="/agents/{{ agent.id }}/bot-identity/delete" style="margin-top:8px">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="platform" value="slack">
+      <button type="submit" class="btn btn-ghost" onclick="return confirm('Remove Slack identity?')">Remove</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <!-- Telegram -->
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:var(--space-4)">
+      <span style="font-size:14px;font-weight:var(--weight-semibold)">Telegram</span>
+      {% set tg = bot_identities.get('telegram') %}
+      {% if tg %}
+        {% if tg['enabled'] %}
+        <span class="badge badge-online">enabled</span>
+        {% else %}
+        <span class="badge badge-offline">disabled</span>
+        {% endif %}
+      {% else %}
+      <span class="badge badge-offline">not configured</span>
+      {% endif %}
+    </div>
+    <form method="post" action="/agents/{{ agent.id }}/bot-identity">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="platform" value="telegram">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Bot Token</label>
+          <input type="password" name="bot_token" value="" autocomplete="new-password"
+            placeholder="{{ 'configured — leave blank to keep' if tg and tg['has_bot_token'] else 'not set' }}">
+        </div>
+        <div class="form-group" style="justify-content:flex-end">
+          <label style="flex-direction:row;align-items:center;gap:6px;cursor:pointer;font-size:13px;text-transform:none;letter-spacing:0">
+            <input type="checkbox" name="enabled" value="true" {% if tg and tg['enabled'] %}checked{% endif %}>
+            Enabled
+          </label>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save Telegram</button>
+      </div>
+    </form>
+    {% if tg %}
+    <form method="post" action="/agents/{{ agent.id }}/bot-identity/delete" style="margin-top:8px">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="platform" value="telegram">
+      <button type="submit" class="btn btn-ghost" onclick="return confirm('Remove Telegram identity?')">Remove</button>
+    </form>
+    {% endif %}
+  </div>
+
+</div>
+
+<!-- ── Chat ─────────────────────────────────────────────────────────────── -->
+<div class="tab-panel" id="tab-chat" role="tabpanel">
+  <div class="card" style="padding:0;display:flex;flex-direction:column;height:520px">
+
+    <!-- Message history -->
+    <div id="chat-history"
+         style="flex:1;overflow-y:auto;padding:var(--space-4);display:flex;flex-direction:column;gap:var(--space-3)">
+      {% if chat_history %}
+        {% for msg in chat_history %}
+        <div style="display:flex;flex-direction:column;
+                    align-items:{% if msg.direction == 'inbound' %}flex-end{% else %}flex-start{% endif %}">
+          <div {% if msg.direction != 'inbound' %}class="md-content" {% endif %}style="max-width:72%;padding:var(--space-2) var(--space-3);border-radius:var(--radius-md);
+                      font-size:13px;line-height:1.4;
+                      {% if msg.direction == 'inbound' %}background:var(--color-brand,#4f46e5);color:#fff
+                      {% else %}background:var(--color-surface-raised,#f1f5f9);color:var(--color-text){% endif %}">
+            {{ msg.content.get('text', '') if msg.content is mapping else msg.content | string }}
+          </div>
+          <span style="font-size:11px;color:var(--color-muted);margin-top:2px">
+            {% if msg.direction == 'inbound' %}You{% else %}{{ agent.name }}{% endif %}
+            &middot; {{ msg.created_at.strftime('%H:%M UTC') }}
+          </span>
+        </div>
+        {% endfor %}
+      {% else %}
+      <p id="chat-empty" style="color:var(--color-muted);font-size:13px;text-align:center;margin:auto 0">
+        No messages yet — send one below.
+      </p>
+      {% endif %}
+    </div>
+
+    <!-- Input row -->
+    <form id="chat-form"
+          style="display:flex;gap:var(--space-2);padding:var(--space-3);
+                 border-top:1px solid var(--color-border)">
+      <input id="chat-input" type="text" name="text"
+             placeholder="Message {{ agent.name }}…"
+             style="flex:1;padding:var(--space-2) var(--space-3);
+                    border:1px solid var(--color-border);border-radius:var(--radius-md);
+                    background:var(--color-surface);color:var(--color-text);font-size:13px"
+             required autocomplete="off">
+      <button id="chat-send" type="submit" class="btn btn-primary">Send</button>
+    </form>
+
+  </div>
+</div>
+
+<script>
+function updateCloudProvider(sel) {
+  const opt = sel.options[sel.selectedIndex];
+  document.getElementById('cloud_provider_hidden').value = opt.dataset.provider || '';
+}
+
+function activateTab(name) {
+  document.querySelectorAll('.tabs .tab').forEach(function(t) {
+    t.classList.toggle('active', t.dataset.tab === name);
+  });
+  document.querySelectorAll('.tab-panel').forEach(function(p) {
+    p.classList.toggle('active', p.id === 'tab-' + name);
+  });
+  history.replaceState(null, '', '#' + name);
+}
+
+(function() {
+  var hash = location.hash.replace('#', '') || 'config';
+  var valid = ['config', 'instructions', 'memory', 'bot', 'chat'];
+  activateTab(valid.indexOf(hash) >= 0 ? hash : 'config');
+})();
+
+</script>
+
+<!-- T-E01 — markdown rendering (vendored, works offline) + SSE chat client -->
+<script>
+  window.PIGENTS_CHAT = {
+    agentId: {{ agent.id | string | tojson }},
+    agentName: {{ agent.name | tojson }},
+  };
+</script>
+<script src="/static/js/marked.min.js"></script>
+<script src="/static/js/purify.min.js"></script>
+<script src="/static/js/chat.js"></script>
+{% endblock %}

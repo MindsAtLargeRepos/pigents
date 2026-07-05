@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Task detail{% endblock %}
+{% block content %}
+
+{% if task is none %}
+<div class="card">
+  <h2 style="margin:0 0 var(--space-2) 0">Task not found</h2>
+  <p class="muted">No task exists with that ID.</p>
+  <a href="/tasks" class="btn btn-ghost btn-sm">← Back to tasks</a>
+</div>
+{% else %}
+
+<div style="display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-3);flex-wrap:wrap">
+  <a href="/tasks" class="btn btn-ghost btn-sm">← Tasks</a>
+  <span class="badge badge-{{ task.status }}">{{ task.status }}</span>
+  <span class="mono muted" style="font-size:var(--text-sm)">{{ task.id }}</span>
+  <span style="margin-left:auto;display:flex;gap:var(--space-2)">
+    <button class="btn btn-sm btn-primary"
+            hx-post="/tasks/{{ task.id }}/retry"
+            hx-confirm="Re-run this task from scratch? Attempts will reset to 0.">Retry</button>
+    {% if task.status in ["pending", "in_progress", "blocked"] %}
+    <button class="btn btn-sm btn-danger"
+            hx-post="/tasks/{{ task.id }}/cancel"
+            hx-confirm="Cancel this task? It will be marked failed.">Cancel</button>
+    {% endif %}
+  </span>
+</div>
+
+<div class="card" style="margin-bottom:var(--space-4)">
+  <table class="kv">
+    <tr><th>Agent</th><td>{{ task.agent_name or "—" }}</td></tr>
+    <tr><th>Status</th><td><span class="badge badge-{{ task.status }}">{{ task.status }}</span></td></tr>
+    <tr><th>Attempts</th><td>{{ task.attempts }} / {{ task.max_attempts }}</td></tr>
+    <tr><th>Created</th><td class="mono">{{ task.created_at.strftime("%Y-%m-%d %H:%M:%S") if task.created_at else "—" }}</td></tr>
+    <tr><th>Scheduled</th><td class="mono">{{ task.scheduled_at.strftime("%Y-%m-%d %H:%M:%S") if task.scheduled_at else "—" }}</td></tr>
+    <tr><th>Started</th><td class="mono">{{ task.started_at.strftime("%Y-%m-%d %H:%M:%S") if task.started_at else "—" }}</td></tr>
+    <tr><th>Completed</th><td class="mono">{{ task.completed_at.strftime("%Y-%m-%d %H:%M:%S") if task.completed_at else "—" }}</td></tr>
+    {% if parent %}
+    <tr><th>Parent task</th><td><a class="mono" href="/tasks/{{ parent.id }}">{{ parent.id | string | truncate(16, True, "") }}</a> <span class="badge badge-{{ parent.status }}">{{ parent.status }}</span></td></tr>
+    {% endif %}
+  </table>
+</div>
+
+{% if task.error %}
+<div class="card" style="margin-bottom:var(--space-4)">
+  <h3 class="section-head" style="color:var(--color-error)">Error</h3>
+  <pre class="codeblock" style="color:var(--color-error)">{{ task.error }}</pre>
+</div>
+{% endif %}
+
+<div class="card" style="margin-bottom:var(--space-4)">
+  <h3 class="section-head">Payload</h3>
+  <pre class="codeblock">{{ payload_json }}</pre>
+</div>
+
+{% if result_json %}
+<div class="card" style="margin-bottom:var(--space-4)">
+  <h3 class="section-head">Result</h3>
+  <pre class="codeblock">{{ result_json }}</pre>
+</div>
+{% endif %}
+
+{% if audit %}
+<div class="card" style="margin-bottom:var(--space-4)">
+  <h3 class="section-head">Timings &amp; metrics</h3>
+  <table class="kv">
+    <tr><th>Event</th><td>{{ audit.event_type }}</td></tr>
+    <tr><th>Recorded</th><td class="mono">{{ audit.recorded_at.strftime("%Y-%m-%d %H:%M:%S") if audit.recorded_at else "—" }}</td></tr>
+    <tr><th>Response time</th><td>{{ details.response_time_ms }} ms</td></tr>
+    <tr><th>Escalation method</th><td>{{ details.escalation_method or "—" }}</td></tr>
+    <tr><th>Escalation reason</th><td>{{ details.escalation_reason or "—" }}</td></tr>
+    <tr><th>Tokens used</th><td>{{ details.tokens_used or 0 }}</td></tr>
+    <tr><th>Tool iterations</th><td>{{ details.tool_iterations or 0 }}</td></tr>
+    <tr><th>Spawn rejected</th><td>{{ details.spawn_rejected or 0 }}</td></tr>
+  </table>
+  {% if timings %}
+  <table class="kv" style="margin-top:var(--space-3)">
+    {% for node, secs in timings.items() %}
+    <tr><th>{{ node }}</th><td class="mono">{{ "%.3f"|format(secs) }} s</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+  <h3 class="section-head">Subtasks ({{ subtasks | length }})</h3>
+  {% if subtasks %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Task ID</th><th>Status</th><th>Description</th></tr></thead>
+      <tbody>
+        {% for st in subtasks %}
+        <tr>
+          <td><a class="mono" href="/tasks/{{ st.id }}">{{ st.id | string | truncate(16, True, "") }}</a></td>
+          <td><span class="badge badge-{{ st.status }}">{{ st.status }}</span></td>
+          <td class="trunc" title="{{ st.payload.description if st.payload.description is defined else '' }}">
+            {{ (st.payload.description if st.payload.description is defined else st.payload | string) | truncate(80) }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">No subtasks.</p>
+  {% endif %}
+</div>
+
+<style>
+  table.kv { border-collapse: collapse; width: 100%; }
+  table.kv th { text-align: left; padding: 4px 16px 4px 0; color: var(--color-muted); font-weight: 500; white-space: nowrap; vertical-align: top; width: 1%; }
+  table.kv td { padding: 4px 0; }
+  .section-head { font-size: 13px; font-weight: 600; color: var(--color-muted); text-transform: uppercase; letter-spacing: .04em; margin: 0 0 var(--space-2) 0; }
+  pre.codeblock { background: var(--color-bg, #0d1117); border: 1px solid var(--color-border, #30363d); border-radius: 6px; padding: 12px; overflow-x: auto; font-size: 12px; line-height: 1.5; margin: 0; white-space: pre-wrap; word-break: break-word; }
+</style>
+
+{% endif %}
+{% endblock %}

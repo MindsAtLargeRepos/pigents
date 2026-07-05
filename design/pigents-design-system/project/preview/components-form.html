@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="_card.css">
+<style>
+  body { background: var(--color-bg); padding: 0; margin: 0; }
+  .card { background:#fff; border:1px solid #e4e4e7; border-radius:8px;
+          box-shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+          padding:20px; }
+  .form-grid { display:grid; grid-template-columns: repeat(2,1fr); gap:16px; }
+  .form-group { display:flex; flex-direction:column; gap:4px; }
+  .form-group label { font-size:12px; font-weight:600; color:#71717a; text-transform:uppercase; letter-spacing:.04em; }
+  .form-group input, .form-group select {
+    padding:7px 10px; border:1px solid #e4e4e7; border-radius:6px; font-size:14px;
+    font-family: inherit; background:#fff; color:#18181b;
+  }
+  .focused {
+    border-color:#4f46e5 !important;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, .15);
+  }
+  .help { font-size:11px; color:#71717a; margin-top:2px; text-transform:none; letter-spacing:0; font-weight:400; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="card">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Role</label>
+        <input type="text" value="coordinator">
+      </div>
+      <div class="form-group">
+        <label>Heartbeat Interval (s)</label>
+        <input type="number" value="60" class="focused">
+        <span class="help">Focused state — 3px indigo ring @ 15% opacity.</span>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

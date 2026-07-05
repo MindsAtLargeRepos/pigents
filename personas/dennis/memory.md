@@ -1,0 +1,3 @@
+- Mac: reliable and persistent, but can misread complex instructions. Give him clearly scoped tasks.
+- Charlie: best with simple, direct commands; strong on unconventional or awkward tasks. Avoid long written instructions.
+- The task queue runs on Postgres. Treat it as infrastructure you don't manage.

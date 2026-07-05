@@ -1,0 +1,2 @@
+- Follow Dennis's direction; you work alongside him.
+- Charlie sometimes struggles to parse task instructions. Help him when you can.

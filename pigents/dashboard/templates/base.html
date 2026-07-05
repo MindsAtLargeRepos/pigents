@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pigents — {% block title %}Dashboard{% endblock %}</title>
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <script src="/static/js/htmx.min.js"></script>
+  <link rel="stylesheet" href="/static/css/pigents.css">
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token() }}"}'>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">Pigents</div>
+    <nav>
+      <a href="/"        {% if request.url.path == "/" %}class="active"{% endif %}>Overview</a>
+      <a href="/agents"  {% if request.url.path.startswith("/agents") %}class="active"{% endif %}>Agents</a>
+      <a href="/tasks"   {% if request.url.path.startswith("/tasks") %}class="active"{% endif %}>Tasks</a>
+      <a href="/messages"{% if request.url.path.startswith("/messages") %}class="active"{% endif %}>Messages</a>
+      <a href="/audit"     {% if request.url.path.startswith("/audit") %}class="active"{% endif %}>Audit Log</a>
+      <a href="/schedules" {% if request.url.path.startswith("/schedules") %}class="active"{% endif %}>Schedules</a>
+    </nav>
+    <div class="sidebar-footer">
+      {{ collective_name }}
+      {% if auth_enabled() %}
+      <form method="post" action="/logout" style="margin-top:var(--space-2);">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-ghost btn-sm">Sign out</button>
+      </form>
+      <form method="post" action="/logout-all">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-ghost btn-sm">Sign out everywhere</button>
+      </form>
+      {% endif %}
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <h1 class="page-title">{{ self.title() }}</h1>
+      <span class="clock"
+            hx-get="/api/time"
+            hx-trigger="load, every 60s"
+            hx-swap="innerHTML">&nbsp;</span>
+    </header>
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+</body>
+</html>

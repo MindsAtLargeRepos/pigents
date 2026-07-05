@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.venv/
+venv/
+env/
+.env
+*.env
+
+# Agent config (contains DB credentials — never commit)
+agent.toml
+*.local
+
+# Claude Code local state (machine-specific paths/DSNs — never commit)
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+
+# Lint/type-check caches
+.ruff_cache/
+.mypy_cache/
+
+# Alembic
+alembic/versions/*.pyc
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node (in case dashboard gets any tooling)
+node_modules/

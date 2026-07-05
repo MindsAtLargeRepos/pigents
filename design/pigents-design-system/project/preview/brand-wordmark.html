@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="_card.css">
+<style>
+  body { background: var(--color-bg); }
+  .stack { display: flex; flex-direction: column; gap: 24px; }
+  .wordmark-box { background:#18181b; border-radius: 8px; padding: 30px 24px; display: flex; align-items: center; gap: 10px; }
+  .wordmark-box .text { font-family: system-ui, -apple-system, sans-serif; font-size: 28px; font-weight: 700; color: #fff; letter-spacing: -0.01em; }
+  .wordmark-box .dot { width: 8px; height: 8px; border-radius: 9999px; background: #db2777; }
+  .wordmark-light { background: #fff; border: 1px solid #e4e4e7; }
+  .wordmark-light .text { color: #18181b; }
+  .row { display: flex; gap: 16px; }
+  .row > * { flex: 1; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="row">
+    <div class="wordmark-box">
+      <div class="text">Pigents</div>
+      <div class="dot"></div>
+    </div>
+    <div class="wordmark-box wordmark-light">
+      <div class="text">Pigents</div>
+      <div class="dot"></div>
+    </div>
+  </div>
+  <div class="meta" style="margin-top:14px">Wordmark · system-ui 700 · single pink dot is the only place the accent appears in chrome.</div>
+</div>
+</body>
+</html>

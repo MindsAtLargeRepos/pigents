@@ -1,0 +1,105 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    name: ruff (full rule set)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - run: uv run ruff check pigents/ tests/
+
+  typecheck:
+    name: mypy (strict)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - run: uv run mypy pigents/
+
+  secret-grep:
+    name: secret / hardcoded-host gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Shipped code and deploy artifacts must never contain LAN addresses,
+      # real credentials, or token material. Tests/compose use the documented
+      # throwaway pigents:pigents credentials, which are not matched here.
+      - name: grep for leaked hosts and credentials
+        run: |
+          set -eu
+          PATTERNS='192\.168\.[0-9]+\.[0-9]+|xoxb-[0-9]|xapp-[0-9]|ghp_[A-Za-z0-9]|sk-ant-[A-Za-z0-9]|AKIA[0-9A-Z]{16}'
+          if grep -rInE "$PATTERNS" pigents/ deploy/ personas/ skills/ docs/ *.md *.sh *.yml Dockerfile 2>/dev/null; then
+            echo "::error::Hardcoded LAN address or credential-like string found (see matches above)."
+            exit 1
+          fi
+          echo "secret grep gate: clean"
+
+  unit:
+    name: unit tests (py${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --frozen
+      # tests/unit is the zero-infrastructure suite: no Postgres, no Ollama.
+      - run: uv run pytest tests/unit -q
+
+  integration:
+    name: integration tests (postgres service)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: pigents
+          POSTGRES_PASSWORD: pigents
+          POSTGRES_DB: pigents_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pigents -d pigents_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PIGENTS_TEST_DATABASE_URL: postgresql+asyncpg://pigents:pigents@localhost:5432/pigents_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen
+      # "ollama"-marked tests assert successful local inference and need a
+      # live Ollama with tinyllama — run those locally, not on hosted runners.
+      - run: uv run pytest tests/integration -q -m "not ollama"
+
+  docker:
+    name: docker build (amd64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: pigents:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

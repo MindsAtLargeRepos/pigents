@@ -1,0 +1,35 @@
+<table id="agents-table"
+       hx-get="/api/agents"
+       hx-trigger="every 30s"
+       hx-swap="outerHTML">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Role</th>
+      <th>Health</th>
+      <th>Status</th>
+      <th>Last Heartbeat</th>
+      <th>Interval</th>
+      <th>Tasks (total)</th>
+      <th>Tasks (active)</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for a in agents %}
+    <tr>
+      <td><a href="/agents/{{ a.id }}"><strong>{{ a.name }}</strong></a></td>
+      <td>{{ a.role }}</td>
+      <td><span class="badge badge-{{ a.health }}">{{ a.health }}</span></td>
+      <td><span class="badge badge-{{ a.status }}">{{ a.status }}</span></td>
+      <td class="mono">
+        {% if a.last_heartbeat_at %}{{ a.last_heartbeat_at.strftime("%Y-%m-%d %H:%M:%S UTC") }}{% else %}—{% endif %}
+      </td>
+      <td>{{ a.heartbeat_interval }}s</td>
+      <td>{{ counts.get(a.id | string, {}).get("total", 0) }}</td>
+      <td>{{ counts.get(a.id | string, {}).get("active", 0) }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" style="text-align:center;color:#71717a;">No agents registered yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="_card.css">
+<style>
+  .badge { display:inline-block; padding:2px 8px; border-radius:9999px; font-size:11px; font-weight:600; line-height:1.5; font-family: var(--font-sans); }
+  .badge-online  { background:#dcfce7; color:#15803d; }
+  .badge-offline { background:#f4f4f5; color:#71717a; }
+  .badge-idle    { background:#fef9c3; color:#854d0e; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="row">
+    <span class="badge badge-online">online</span>
+    <span class="badge badge-idle">idle</span>
+    <span class="badge badge-offline">offline</span>
+    <span class="badge badge-online">enabled</span>
+    <span class="badge badge-offline">disabled</span>
+    <span class="badge badge-offline">not configured</span>
+  </div>
+  <div class="meta" style="margin-top:14px">Agent health + bot-identity status. Lowercase enum values rendered verbatim from the database.</div>
+</div>
+</body>
+</html>

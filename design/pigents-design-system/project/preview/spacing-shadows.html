@@ -1,0 +1,26 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="_card.css">
+<style>
+  body { background: var(--color-bg); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding-top: 8px; padding-bottom: 8px; }
+  .tile { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .box { width: 130px; height: 80px; background: #fff; border: 1px solid var(--color-border); border-radius: 8px; }
+  .tag { font-family: var(--font-mono); font-size: 10px; color: var(--color-muted); text-align: center; line-height: 1.5; }
+  .sm { box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .md { box-shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04); }
+  .lg { box-shadow: 0 4px 12px rgba(0,0,0,.10); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="grid">
+    <div class="tile"><div class="box sm"></div><div class="tag">--shadow-sm<br>0 1px 2px / .06</div></div>
+    <div class="tile"><div class="box md"></div><div class="tag">--shadow-md · default<br>0 1px 3px / .08 + 0 1px 2px / .04</div></div>
+    <div class="tile"><div class="box lg"></div><div class="tag">--shadow-lg · elevated<br>0 4px 12px / .10</div></div>
+  </div>
+</div>
+</body>
+</html>

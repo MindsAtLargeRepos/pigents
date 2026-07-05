@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="_card.css">
+<style>
+  body { background: #18181b; margin: 0; }
+  .frame { padding: 16px; width: 700px; }
+  .sidebar-box { background:#18181b; color:#fff; padding:20px 16px; border-radius: 8px; width: 220px; }
+  .brand { font-size:20px; font-weight:700; color:#fff; margin-bottom:24px; display:flex; align-items:center; gap:8px; }
+  .brand .dot { width:8px; height:8px; border-radius:9999px; background:#db2777; }
+  nav { display:flex; flex-direction:column; gap:4px; }
+  nav a { color:#a1a1aa; padding:8px 12px; border-radius:6px; font-weight:500;
+          font-size:14px; text-decoration:none; transition: background .12s ease, color .12s ease; }
+  nav a.hover { color:#fff; background:#27272a; }
+  nav a.active { color:#fff; background:#4f46e5; }
+  .right { color:#a1a1aa; font-family: ui-monospace, monospace; font-size:11px; padding: 6px 0; }
+</style>
+</head>
+<body>
+<div class="frame" style="display:flex; gap:24px; align-items:flex-start;">
+  <div class="sidebar-box">
+    <div class="brand">Pigents<span class="dot"></span></div>
+    <nav>
+      <a href="#" class="active">Agents</a>
+      <a href="#">Tasks</a>
+      <a href="#" class="hover">Audit Log</a>
+      <a href="#">Messages</a>
+    </nav>
+  </div>
+  <div class="right">
+    rest · default<br>
+    hover · #27272a fill, white text<br>
+    active · indigo #4f46e5 pill, white text<br>
+    transition: 120ms ease (bg + color)
+  </div>
+</div>
+</body>
+</html>

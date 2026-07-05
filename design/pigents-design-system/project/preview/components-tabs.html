@@ -1,0 +1,26 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="_card.css">
+<style>
+  .tabs { display:flex; gap:4px; border-bottom:1px solid #e4e4e7; }
+  .tab { padding:12px 16px; font-size:14px; font-weight:500; color:#71717a;
+         border:none; background:none; cursor:pointer;
+         border-bottom:2px solid transparent; margin-bottom:-1px; font-family: inherit; }
+  .tab.active { color:#4f46e5; border-bottom-color:#4f46e5; }
+  .tab:hover { color:#18181b; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="tabs">
+    <button class="tab active">Configuration</button>
+    <button class="tab">Bot Identities</button>
+    <button class="tab">Memory</button>
+    <button class="tab">Audit Log</button>
+  </div>
+  <div class="meta" style="margin-top:14px">Active tab bites the bottom rule with a -1px margin and a 2px indigo underline.</div>
+</div>
+</body>
+</html>

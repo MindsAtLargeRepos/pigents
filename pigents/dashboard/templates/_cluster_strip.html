@@ -1,0 +1,25 @@
+<div class="cluster-strip"
+     id="cluster-strip"
+     hx-get="/api/overview/cluster"
+     hx-trigger="every 30s"
+     hx-swap="outerHTML">
+  <div class="cluster-item">
+    <span class="cluster-label">Pending</span>
+    <span class="cluster-value">{{ cluster.pending }}</span>
+  </div>
+  <div class="cluster-item">
+    <span class="cluster-label">In Progress</span>
+    <span class="cluster-value">{{ cluster.in_progress }}</span>
+  </div>
+  <div class="cluster-item cluster-nodes">
+    <span class="cluster-label">Ollama Nodes</span>
+    <span class="cluster-value">
+      {% for n in cluster.nodes %}
+      <span class="node-dot node-{{ 'up' if n.reachable else 'down' }}"
+            title="{{ n.host }} — {{ 'reachable' if n.reachable else 'unreachable' }}">●</span>
+      {% else %}
+      <span class="muted">none configured</span>
+      {% endfor %}
+    </span>
+  </div>
+</div>

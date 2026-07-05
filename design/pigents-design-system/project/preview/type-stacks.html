@@ -1,0 +1,28 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="_card.css">
+<style>
+  .stack { padding: 6px 0; }
+  .stack .glyphs { font-family: var(--font-sans); font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
+  .stack.mono .glyphs { font-family: var(--font-mono); font-weight: 500; letter-spacing: 0; }
+  .stack .name { font-family: var(--font-mono); font-size: 11px; color: var(--color-muted); margin-top: 4px; }
+  .divider { height: 1px; background: var(--color-border); margin: 12px 0; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="stack">
+    <div class="glyphs">AaBbCc 0123456789 — agent · task</div>
+    <div class="name">--font-sans · system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif</div>
+  </div>
+  <div class="divider"></div>
+  <div class="stack mono">
+    <div class="glyphs">a5f3-9b1c-4d2e · 2026-05-24 14:32:08 UTC</div>
+    <div class="name">--font-mono · ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace</div>
+  </div>
+  <div class="meta" style="margin-top:12px">No webfonts. Native stacks chosen so the Pi-hosted dashboard renders instantly without a network request.</div>
+</div>
+</body>
+</html>

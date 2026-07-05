@@ -1,0 +1,22 @@
+# Example overlay: rename the base agent and run the persona trio.
+# Copy this directory and adapt it to your cluster:
+#
+#   kubectl apply -k deploy/k8s/overlays/example
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+  - extra-agents.yaml   # two extra agents (mac, charlie)
+
+# Rename the base agent alice → dennis (matching the seeded personas).
+patches:
+  - path: agents-patch.yaml
+    target:
+      kind: Deployment
+      name: pigents-agent-alice
+
+# Pin or override the image in one place for every Deployment/Job.
+images:
+  - name: ghcr.io/mindsatlargerepos/pigents
+    newTag: 0.2.0

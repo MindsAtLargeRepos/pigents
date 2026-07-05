@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Audit Log{% endblock %}
+{% block content %}
+<form class="filters" method="get" action="/audit">
+  <select name="agent">
+    <option value="">All agents</option>
+    {% for name in agent_names %}
+    <option value="{{ name }}" {% if filter_agent == name %}selected{% endif %}>{{ name }}</option>
+    {% endfor %}
+  </select>
+  <select name="event_type">
+    <option value="">All event types</option>
+    {% for et in event_types %}
+    <option value="{{ et }}" {% if filter_event_type == et %}selected{% endif %}>{{ et }}</option>
+    {% endfor %}
+  </select>
+  {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+  <button type="submit">Filter</button>
+  {% if filter_agent or filter_event_type %}
+  <a href="/audit{% if sort %}?sort={{ sort }}{% endif %}" class="muted" style="font-size:var(--text-sm)">Clear</a>
+  {% endif %}
+</form>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th><a href="/audit?{% if filter_agent %}agent={{ filter_agent }}&{% endif %}{% if filter_event_type %}event_type={{ filter_event_type }}&{% endif %}" style="color:inherit;text-decoration:{% if not sort %}underline{% else %}none{% endif %}">Time</a></th>
+        <th>Agent</th>
+        <th>Event</th>
+        <th><a href="/audit?{% if filter_agent %}agent={{ filter_agent }}&{% endif %}{% if filter_event_type %}event_type={{ filter_event_type }}&{% endif %}sort=response_time_ms" style="color:inherit;text-decoration:{% if sort == 'response_time_ms' %}underline{% else %}none{% endif %}">Latency (ms) ↓</a></th>
+        <th>Details</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in entries %}
+      <tr>
+        <td class="mono" style="white-space:nowrap">{{ e.recorded_at.strftime("%Y-%m-%d %H:%M:%S") }}</td>
+        <td>{{ e.agent_name or "—" }}</td>
+        <td>
+          <span class="badge
+            {% if 'failed' in e.event_type %}badge-error
+            {% elif 'completed' in e.event_type %}badge-success
+            {% elif 'started' in e.event_type or 'in_progress' in e.event_type %}badge-warning
+            {% else %}badge-neutral{% endif %}">
+            {{ e.event_type }}
+          </span>
+        </td>
+        <td class="mono" style="text-align:right">
+          {% if e.details and e.details.get("response_time_ms") is not none %}{{ e.details["response_time_ms"] }}{% else %}—{% endif %}
+        </td>
+        <td class="mono trunc" style="max-width:500px" title="{{ e.details | tojson }}">
+          {{ e.details | tojson | truncate(120) }}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="muted" style="text-align:center">No audit entries.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

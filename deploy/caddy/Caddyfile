@@ -1,0 +1,12 @@
+# TLS termination for the Pigents dashboard (compose `tls` profile).
+#
+# Set PIGENTS_DOMAIN in .env to your real hostname — Caddy then provisions a
+# Let's Encrypt certificate automatically (ports 80/443 must be reachable).
+# The default `localhost` uses Caddy's internal CA (browser warning expected).
+#
+# When enabling this profile, also set PIGENTS_COOKIE_SECURE=true in .env so
+# session cookies are only sent over HTTPS.
+
+{$PIGENTS_DOMAIN:localhost} {
+	reverse_proxy dashboard:8000
+}

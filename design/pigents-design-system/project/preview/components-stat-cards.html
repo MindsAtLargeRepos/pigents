@@ -1,0 +1,28 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="_card.css">
+<style>
+  body { background: var(--color-bg); }
+  .row { display:flex; gap:16px; }
+  .stat-card {
+    background:#fff; border:1px solid #e4e4e7; border-radius:8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+    padding:16px 20px; min-width:150px; flex: 1;
+  }
+  .stat-card .label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:#71717a; margin-bottom:4px; }
+  .stat-card .value { font-size:24px; font-weight:700; color:#18181b; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="row">
+    <div class="stat-card"><div class="label">Local Tokens</div><div class="value">1,243,891</div></div>
+    <div class="stat-card"><div class="label">Cloud Tokens</div><div class="value">47,022</div></div>
+    <div class="stat-card"><div class="label">Total Tokens</div><div class="value">1,290,913</div></div>
+  </div>
+  <div class="meta" style="margin-top:14px">.stat-card · uppercase label-cap + bold-700 value. Pigents' headline-number pattern.</div>
+</div>
+</body>
+</html>

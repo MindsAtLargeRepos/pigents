@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+
+<div class="stat-row">
+  {% set stat_cards = [
+    ("agents_online",         "Agents Online"),
+    ("agents_offline",        "Agents Offline"),
+    ("tasks_pending",         "Tasks Pending"),
+    ("tasks_in_progress",     "Tasks In Progress"),
+    ("tasks_completed_today", "Completed Today"),
+    ("tasks_failed_today",    "Failed Today"),
+  ] %}
+  {% for metric, label in stat_cards %}
+  <div class="stat-card">
+    <div class="label">{{ label }}</div>
+    <div class="value"
+         hx-get="/api/stats/{{ metric }}"
+         hx-trigger="load, every 30s"
+         hx-swap="innerHTML">…</div>
+  </div>
+  {% endfor %}
+</div>
+
+{% include "_cluster_strip.html" %}
+
+<h2>Agent Status</h2>
+{% include "_agent_grid.html" %}
+
+{% endblock %}

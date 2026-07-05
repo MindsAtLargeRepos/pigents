@@ -1,0 +1,29 @@
+# Pigents on Kubernetes — kustomize base.
+#
+# Bring your own Postgres: every pod reads PIGENTS_DATABASE_URL (and the other
+# secrets) from the `pigents-env` Secret, which is never committed. Create it
+# from a `pigents init`-generated env file:
+#
+#   kubectl create namespace pigents
+#   kubectl create secret generic pigents-env --from-env-file=.env -n pigents
+#   kubectl apply -k deploy/k8s/base
+#
+# Copy deploy/k8s/overlays/example to rename/add agents or change the image.
+# For in-cluster inference, see deploy/k8s/examples/ollama-daemonset.yaml.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: pigents
+
+labels:
+  - includeSelectors: false
+    pairs:
+      app.kubernetes.io/part-of: pigents
+
+resources:
+  - namespace.yaml
+  - migrate-job.yaml
+  - dashboard.yaml
+  - agent.yaml
+  - gateway-slack.yaml
+  - gateway-telegram.yaml

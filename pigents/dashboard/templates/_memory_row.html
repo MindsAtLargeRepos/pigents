@@ -1,0 +1,14 @@
+<tr id="memory-row-{{ m.id }}">
+  <td class="mono">{{ m.namespace }}</td>
+  <td class="mono">{{ m.key }}</td>
+  <td class="mono trunc" title="{{ m.value | tojson }}">{{ m.value | tojson | truncate(80) }}</td>
+  <td class="mono">{{ m.updated_at.strftime("%Y-%m-%d %H:%M") }}</td>
+  <td>
+    <button class="btn-sm"
+      hx-get="/agents/{{ agent_id }}/memory/{{ m.id }}/edit-row"
+      hx-swap="outerHTML"
+      hx-target="#memory-row-{{ m.id }}">
+      Edit
+    </button>
+  </td>
+</tr>

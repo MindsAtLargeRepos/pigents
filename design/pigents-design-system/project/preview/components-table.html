@@ -1,0 +1,40 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="_card.css">
+<style>
+  body { background: var(--color-bg); }
+  .table-wrap { background:#fff; border:1px solid #e4e4e7; border-radius:8px;
+                box-shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+                overflow: hidden; }
+  table { width:100%; border-collapse:collapse; }
+  th { background:#f4f4f5; text-align:left; padding:12px 16px; font-size:12px;
+       text-transform:uppercase; letter-spacing:.05em; color:#71717a; border-bottom:1px solid #e4e4e7; }
+  td { padding:12px 16px; border-bottom:1px solid #e4e4e7; vertical-align:top; font-size:14px; }
+  tbody tr:nth-child(even) td { background:#fafafa; }
+  tbody tr:last-child td { border-bottom: none; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size:12px; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:9999px; font-size:11px; font-weight:600; }
+  .badge-online { background:#dcfce7; color:#15803d; }
+  .badge-idle { background:#fef9c3; color:#854d0e; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Role</th><th>Health</th><th>Last Heartbeat</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>dennis</strong></td><td>coordinator</td><td><span class="badge badge-online">online</span></td><td class="mono">2026-05-24 14:32:08</td></tr>
+        <tr><td><strong>mac</strong></td><td>general</td><td><span class="badge badge-online">online</span></td><td class="mono">2026-05-24 14:32:05</td></tr>
+        <tr><td><strong>charlie</strong></td><td>general</td><td><span class="badge badge-idle">idle</span></td><td class="mono">2026-05-24 14:30:51</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="meta" style="margin-top:14px">Sticky uppercase headers · 1px borders · alt-row stripes at #fafafa · mono timestamps.</div>
+</div>
+</body>
+</html>

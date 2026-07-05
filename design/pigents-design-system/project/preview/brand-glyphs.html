@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="_card.css">
+<style>
+  body { background: var(--color-bg); }
+  .row { display: flex; gap: 24px; align-items: center; }
+  .glyph-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; flex: 1; }
+  .tile { background: #fff; border: 1px solid #e4e4e7; border-radius: 8px; padding: 16px 8px; text-align: center; }
+  .tile .g { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 22px; color: #18181b; line-height: 1; }
+  .tile .n { font-size: 10px; color: #71717a; margin-top: 8px; font-family: ui-monospace, monospace; }
+  .note { flex-basis: 220px; font-size: 12px; color: #52525b; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="row">
+    <div class="glyph-grid">
+      <div class="tile"><div class="g">&larr;</div><div class="n">back link</div></div>
+      <div class="tile"><div class="g">—</div><div class="n">empty cell</div></div>
+      <div class="tile"><div class="g">+</div><div class="n">create</div></div>
+      <div class="tile"><div class="g">·</div><div class="n">separator</div></div>
+      <div class="tile"><div class="g">••</div><div class="n">masked</div></div>
+    </div>
+    <div class="note">Pigents has <strong>no icon library</strong>. Where another product would reach for an SVG, Pigents uses a Unicode character baked into the copy itself.</div>
+  </div>
+</div>
+</body>
+</html>

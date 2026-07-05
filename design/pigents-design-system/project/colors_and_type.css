@@ -1,0 +1,164 @@
+/* ===========================================================================
+   Pigents Design Tokens
+   ---------------------------------------------------------------------------
+   Lifted directly from `pigents/dashboard/static/css/pigents.css` so any
+   artifact in this design system stays in lockstep with the live dashboard.
+   Self-contained — no external CSS framework. Define tokens once, then build
+   primitives on top of them.
+   =========================================================================== */
+
+:root {
+  /* -------------------------------------------------------------------------
+     BRAND COLORS
+     ------------------------------------------------------------------------- */
+  --color-primary:        #4f46e5;   /* indigo 600 — actions, active nav, focus */
+  --color-primary-hover:  #4338ca;   /* indigo 700 */
+  --color-accent:         #db2777;   /* pink 600 — Pigents accent (sparing) */
+  --color-ink:            #18181b;   /* zinc 900 — sidebar, headings, primary text */
+  --color-ink-soft:       #27272a;   /* zinc 800 — sidebar hover, ink hover */
+
+  /* -------------------------------------------------------------------------
+     NEUTRALS  (zinc scale)
+     ------------------------------------------------------------------------- */
+  --color-bg:             #f4f4f5;   /* zinc 100 — app background */
+  --color-surface:        #ffffff;   /* card / table surface */
+  --color-surface-alt:    #fafafa;   /* alternating table rows, subtle fills */
+  --color-border:         #e4e4e7;   /* zinc 200 — default border */
+  --color-border-strong:  #d4d4d8;   /* zinc 300 */
+  --color-muted:          #71717a;   /* zinc 500 — labels, secondary text */
+  --color-text:           #18181b;
+  --color-text-soft:      #52525b;   /* zinc 600 */
+
+  /* -------------------------------------------------------------------------
+     SEMANTIC / STATUS  (text + matching tint background)
+     ------------------------------------------------------------------------- */
+  --color-success:        #15803d;   --color-success-bg: #dcfce7;
+  --color-warning:        #854d0e;   --color-warning-bg: #fef9c3;
+  --color-error:          #991b1b;   --color-error-bg:   #fee2e2;
+  --color-info:           #1d4ed8;   --color-info-bg:    #dbeafe;
+
+  /* -------------------------------------------------------------------------
+     TYPOGRAPHY
+     -------------------------------------------------------------------------
+     Pigents uses native stacks deliberately — no webfonts. The dashboard runs
+     on Raspberry Pis and the design language is "function-first admin".
+     ------------------------------------------------------------------------- */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --text-xs:   11px;   /* badge labels, micro-labels, help text */
+  --text-sm:   12px;   /* mono cells, secondary form text */
+  --text-base: 14px;   /* default body, buttons, inputs */
+  --text-md:   16px;   /* h2 / section heads */
+  --text-lg:   20px;   /* h1 / page title */
+  --text-xl:   24px;   /* stat-card values */
+  --text-2xl:  30px;   /* hero / marketing only */
+
+  --weight-normal:   400;
+  --weight-medium:   500;
+  --weight-semibold: 600;
+  --weight-bold:     700;
+
+  --leading-tight:  1.25;
+  --leading-normal: 1.5;
+
+  /* -------------------------------------------------------------------------
+     SPACING SCALE  (4px base)
+     ------------------------------------------------------------------------- */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+
+  /* -------------------------------------------------------------------------
+     BORDER RADIUS
+     ------------------------------------------------------------------------- */
+  --radius-sm:   4px;     /* btn-sm, tiny chips */
+  --radius-md:   6px;     /* inputs, buttons */
+  --radius-lg:   8px;     /* cards, tables, surfaces */
+  --radius-xl:   12px;    /* feature panels (rare) */
+  --radius-full: 9999px;  /* badges, avatar */
+
+  /* -------------------------------------------------------------------------
+     SHADOWS
+     ------------------------------------------------------------------------- */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .06);
+  --shadow-md: 0 1px 3px rgba(0, 0, 0, .08), 0 1px 2px rgba(0, 0, 0, .04);
+  --shadow-lg: 0 4px 12px rgba(0, 0, 0, .10);
+
+  --focus-ring: 0 0 0 3px rgba(79, 70, 229, .15);  /* indigo @ 15% */
+
+  /* -------------------------------------------------------------------------
+     LAYOUT
+     ------------------------------------------------------------------------- */
+  --sidebar-width: 220px;
+  --topbar-height: 56px;
+
+  /* -------------------------------------------------------------------------
+     SEMANTIC TYPE ROLES (use these in components)
+     ------------------------------------------------------------------------- */
+  --type-h1-size: var(--text-lg);
+  --type-h1-weight: var(--weight-semibold);
+  --type-h2-size: var(--text-md);
+  --type-h2-weight: var(--weight-semibold);
+  --type-h3-size: var(--text-base);
+  --type-h3-weight: var(--weight-semibold);
+
+  --type-body-size: var(--text-base);
+  --type-body-weight: var(--weight-normal);
+
+  --type-label-size: var(--text-sm);
+  --type-label-weight: var(--weight-semibold);
+  --type-label-transform: uppercase;
+  --type-label-tracking: 0.05em;
+
+  --type-mono-size: var(--text-sm);
+  --type-badge-size: var(--text-xs);
+  --type-badge-weight: var(--weight-semibold);
+}
+
+/* ===========================================================================
+   BASE ELEMENTS  (drop into any page; mirrors dashboard base styles)
+   =========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--type-body-size);
+  line-height: var(--leading-normal);
+  background: var(--color-bg);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1 { font-size: var(--type-h1-size); font-weight: var(--type-h1-weight); line-height: var(--leading-tight); margin: 0 0 var(--space-4); }
+h2 { font-size: var(--type-h2-size); font-weight: var(--type-h2-weight); margin: var(--space-6) 0 var(--space-3); }
+h3 { font-size: var(--type-h3-size); font-weight: var(--type-h3-weight); margin: 0 0 var(--space-2); }
+
+p  { margin: 0 0 var(--space-3); }
+
+a  { color: var(--color-primary); text-decoration: none; }
+a:hover { color: var(--color-primary-hover); }
+
+code, .mono {
+  font-family: var(--font-mono);
+  font-size: var(--type-mono-size);
+}
+
+.muted { color: var(--color-muted); }
+
+/* Section labels (sidebar group titles, stat-card labels, form labels) */
+.label-cap {
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  text-transform: var(--type-label-transform);
+  letter-spacing: var(--type-label-tracking);
+  color: var(--color-muted);
+}

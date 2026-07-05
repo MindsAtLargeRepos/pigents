@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="_card.css">
+<style>
+  .badge { display:inline-block; padding:2px 8px; border-radius:9999px; font-size:11px; font-weight:600; line-height:1.5; font-family: var(--font-sans); }
+  .badge-pending     { background:#dbeafe; color:#1d4ed8; }
+  .badge-in_progress { background:#fef9c3; color:#854d0e; }
+  .badge-completed   { background:#dcfce7; color:#15803d; }
+  .badge-failed      { background:#fee2e2; color:#991b1b; }
+  .badge-blocked     { background:#f4f4f5; color:#71717a; }
+  .badge-cancelled   { background:#f4f4f5; color:#71717a; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="row">
+    <span class="badge badge-pending">pending</span>
+    <span class="badge badge-in_progress">in_progress</span>
+    <span class="badge badge-completed">completed</span>
+    <span class="badge badge-failed">failed</span>
+    <span class="badge badge-blocked">blocked</span>
+    <span class="badge badge-cancelled">cancelled</span>
+  </div>
+  <div class="meta" style="margin-top:14px">Task lifecycle. Snake_case is preserved (in_progress) — these strings round-trip with the database.</div>
+</div>
+</body>
+</html>

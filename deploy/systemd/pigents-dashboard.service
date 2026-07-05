@@ -1,0 +1,32 @@
+# Pigents dashboard (bare-metal install).
+#
+# Install:
+#   sudo git clone https://github.com/MindsAtLargeRepos/pigents /opt/pigents
+#   cd /opt/pigents && uv sync --no-dev
+#   pigents init --db-host localhost --output /tmp/pigents.env
+#   sudo install -D -m 0600 /tmp/pigents.env /etc/pigents/.env && rm /tmp/pigents.env
+#   pigents db upgrade && pigents seed --personas personas
+#   sudo cp deploy/systemd/*.service /etc/systemd/system/
+#   sudo systemctl enable --now pigents-dashboard
+[Unit]
+Description=Pigents dashboard
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=exec
+EnvironmentFile=/etc/pigents/.env
+WorkingDirectory=/opt/pigents
+ExecStart=/opt/pigents/.venv/bin/pigents dashboard
+Restart=on-failure
+RestartSec=5
+
+# Hardening: ephemeral unprivileged user, read-only system view.
+DynamicUser=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

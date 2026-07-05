@@ -1,0 +1,45 @@
+# Slack gateway — ships with replicas: 0. Store bot tokens first
+# (`pigents identity set --agent <name> --platform slack`), then:
+#   kubectl scale deployment pigents-gateway-slack --replicas=1 -n pigents
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pigents-gateway-slack
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pigents-gateway-slack
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: pigents-gateway-slack
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: gateway
+          image: ghcr.io/mindsatlargerepos/pigents:0.2.0
+          args: ["gateway", "--platform", "slack"]
+          envFrom:
+            - secretRef:
+                name: pigents-env
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+      volumes:
+        - name: tmp
+          emptyDir: {}

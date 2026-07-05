@@ -1,0 +1,15 @@
+# JSON6902 patch renaming the base agent Deployment (alice → dennis).
+# Agents are identified by PIGENTS_AGENT_NAME; the Deployment name and labels
+# just follow it for readability.
+- op: replace
+  path: /metadata/name
+  value: pigents-agent-dennis
+- op: replace
+  path: /spec/selector/matchLabels/app.kubernetes.io~1name
+  value: pigents-agent-dennis
+- op: replace
+  path: /spec/template/metadata/labels/app.kubernetes.io~1name
+  value: pigents-agent-dennis
+- op: replace
+  path: /spec/template/spec/containers/0/env/0/value
+  value: dennis

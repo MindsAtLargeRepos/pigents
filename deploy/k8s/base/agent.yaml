@@ -1,0 +1,56 @@
+# One agent Deployment. Agents are identified by PIGENTS_AGENT_NAME and
+# self-register at startup — never scale replicas above 1; add more agents as
+# extra Deployments with distinct names (see deploy/k8s/overlays/example).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pigents-agent-alice
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pigents-agent-alice
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: pigents-agent-alice
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: agent
+          image: ghcr.io/mindsatlargerepos/pigents:0.2.0
+          args: ["agent"]
+          envFrom:
+            - secretRef:
+                name: pigents-env
+          env:
+            - name: PIGENTS_AGENT_NAME
+              value: alice
+            # Expects a Service named `ollama` in the namespace — see
+            # deploy/k8s/examples/ollama-daemonset.yaml, or point this at
+            # your own Ollama.
+            - name: PIGENTS_OLLAMA_URL
+              value: http://ollama:11434
+          ports:
+            - name: metrics
+              containerPort: 9100
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+      volumes:
+        - name: tmp
+          emptyDir: {}

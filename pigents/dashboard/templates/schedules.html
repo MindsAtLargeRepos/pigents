@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Schedules{% endblock %}
+{% block content %}
+
+<div class="card" style="margin-bottom: var(--space-4)">
+  <h2 style="font-size: 14px; font-weight: 600; color: var(--color-muted); text-transform: uppercase; letter-spacing: .04em; margin: 0 0 var(--space-3) 0">New Schedule</h2>
+  <form method="post" action="/schedules">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-bottom: var(--space-3)">
+      <div class="form-group">
+        <label for="sched-name">Name</label>
+        <input id="sched-name" name="name" type="text" required placeholder="e.g. weekly-report">
+      </div>
+      <div class="form-group">
+        <label for="sched-agent">Agent</label>
+        <select id="sched-agent" name="agent_id" required>
+          <option value="" disabled selected>Select an agent…</option>
+          {% for a in all_agents %}
+          <option value="{{ a.id }}">{{ a.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="sched-cron">Cron Expression</label>
+        <input id="sched-cron" name="cron_expr" type="text" required placeholder="e.g. 0 9 * * 1"
+               hx-get="/api/schedules/cron-preview"
+               hx-trigger="input changed delay:400ms"
+               hx-target="#cron-preview"
+               hx-include="this">
+        <div id="cron-preview" class="help" style="min-height: 1.4em"></div>
+      </div>
+      <div class="form-group" style="align-self: start">
+        <label for="sched-enabled">Status</label>
+        <label style="display: flex; align-items: center; gap: var(--space-2); font-size: 14px; font-weight: normal; text-transform: none; letter-spacing: 0; color: var(--color-text); cursor: pointer">
+          <input id="sched-enabled" name="enabled" type="checkbox" value="true" checked style="width: auto">
+          Enabled
+        </label>
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom: var(--space-3)">
+      <label for="sched-payload">Task Payload (JSON)</label>
+      <textarea id="sched-payload" name="task_payload" rows="3" placeholder='{"description": "generate weekly report"}'></textarea>
+      <span class="help">JSON object passed as the task payload when the schedule fires. Leave blank for <code>{}</code>.</span>
+    </div>
+    <button type="submit" class="btn btn-primary">Create Schedule</button>
+  </form>
+</div>
+
+<style>
+  .cron-preview-ok  { color: var(--color-success, #16a34a); font-size: 12px; }
+  .cron-preview-err { color: var(--color-danger,  #dc2626); font-size: 12px; }
+</style>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Agent</th>
+        <th>Cron Expression</th>
+        <th>Next Run (UTC)</th>
+        <th>Last Run (UTC)</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in schedules %}
+      <tr id="sched-row-{{ s.id }}">
+        <td>{{ s.name }}</td>
+        <td>{{ s.agent_name or "—" }}</td>
+        <td class="mono">{{ s.cron_expr }}</td>
+        <td class="mono">{{ s.next_run.strftime("%Y-%m-%d %H:%M") if s.next_run else "—" }}</td>
+        <td class="mono">{{ s.last_run_at.strftime("%Y-%m-%d %H:%M") if s.last_run_at else "never" }}</td>
+        <td>
+          {% set next_val = "false" if s.enabled else "true" %}
+          <span id="badge-{{ s.id }}"
+                class="badge {% if s.enabled %}badge-online{% else %}badge-offline{% endif %}"
+                style="cursor:pointer"
+                title="Click to toggle"
+                hx-patch="/api/schedules/{{ s.id }}/enabled"
+                hx-vals='{"enabled": {{ next_val }}}'
+                hx-target="#badge-{{ s.id }}"
+                hx-swap="outerHTML">{{ "enabled" if s.enabled else "disabled" }}</span>
+        </td>
+        <td id="del-{{ s.id }}">
+          <button class="btn btn-sm btn-danger"
+                  hx-get="/api/schedules/{{ s.id }}/confirm-delete"
+                  hx-target="#del-{{ s.id }}"
+                  hx-swap="innerHTML">Delete</button>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="muted" style="text-align:center">No schedules configured.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

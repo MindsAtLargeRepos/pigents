@@ -1,0 +1,45 @@
+# One-shot: apply migrations, then seed the bundled personas (idempotent).
+# Re-apply on every upgrade; the Job is replaced thanks to the generation
+# suffix being absent — delete the old Job first if apply complains:
+#   kubectl delete job pigents-migrate -n pigents --ignore-not-found
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pigents-migrate
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: pigents-migrate
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: migrate
+          image: ghcr.io/mindsatlargerepos/pigents:0.2.0
+          command: ["sh", "-c", "pigents db upgrade && pigents seed --personas personas"]
+          envFrom:
+            - secretRef:
+                name: pigents-env
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+      volumes:
+        - name: tmp
+          emptyDir: {}

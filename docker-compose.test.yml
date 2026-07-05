@@ -1,0 +1,27 @@
+# Throwaway Postgres for the test suite. Matches the default
+# PIGENTS_TEST_DATABASE_URL in tests/conftest.py:
+#   postgresql+asyncpg://pigents:pigents@localhost:5433/pigents_test
+#
+#   docker compose -f docker-compose.test.yml up -d
+#   pytest tests/ -v
+#
+# The explicit project name keeps this throwaway DB from colliding with (and
+# replacing!) the docker-compose.yml app stack, which shares the directory.
+name: pigents-test
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: pigents
+      POSTGRES_PASSWORD: pigents
+      POSTGRES_DB: pigents_test
+    ports:
+      - "5433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pigents -d pigents_test"]
+      interval: 2s
+      timeout: 2s
+      retries: 15

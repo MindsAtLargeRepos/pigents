@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pigents-dashboard
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: pigents-dashboard
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: pigents-dashboard
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: dashboard
+          image: ghcr.io/mindsatlargerepos/pigents:0.2.0
+          args: ["dashboard"]
+          envFrom:
+            - secretRef:
+                name: pigents-env
+          ports:
+            - name: http
+              containerPort: 8000
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pigents-dashboard
+spec:
+  selector:
+    app.kubernetes.io/name: pigents-dashboard
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+# Example Ingress — adjust host + ingressClassName (or TLS) for your cluster.
+# Remember to set PIGENTS_COOKIE_SECURE=true in the secret once behind HTTPS.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: pigents-dashboard
+spec:
+  rules:
+    - host: pigents.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: pigents-dashboard
+                port:
+                  name: http

@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="_card.css">
+<style>
+  body { background: var(--color-bg); }
+  .card { background:#fff; border:1px solid #e4e4e7; border-radius:8px;
+          box-shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+          padding: 36px 20px; text-align:center; color:#71717a; font-size:14px; }
+  .em { font-size: 20px; color:#a1a1aa; margin-bottom: 6px; font-family: ui-monospace, monospace; }
+  .row { display: flex; gap: 12px; }
+  .row > * { flex: 1; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="row">
+    <div class="card">
+      <div class="em">—</div>
+      No tasks found.
+    </div>
+    <div class="card">
+      <div class="em">—</div>
+      No memory entries.
+    </div>
+  </div>
+  <div class="meta" style="margin-top:14px">Empty states are flat sentences in muted text. No illustrations, no CTAs in the empty card itself.</div>
+</div>
+</body>
+</html>

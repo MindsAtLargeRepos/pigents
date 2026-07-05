@@ -1,0 +1,33 @@
+# Pigents agent — templated: the instance name is the agent name.
+#
+#   sudo systemctl enable --now pigents-agent@dennis
+#   sudo systemctl enable --now pigents-agent@mac
+#
+# See pigents-dashboard.service for the full bare-metal install steps.
+[Unit]
+Description=Pigents agent %i
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=exec
+EnvironmentFile=/etc/pigents/.env
+Environment=PIGENTS_AGENT_NAME=%i
+# Metrics off by default: multiple instances on one host would collide on
+# port 9100. Override per instance with a systemd drop-in if you want them.
+Environment=PIGENTS_METRICS_PORT=0
+WorkingDirectory=/opt/pigents
+ExecStart=/opt/pigents/.venv/bin/pigents agent
+Restart=on-failure
+RestartSec=5
+
+# Hardening: ephemeral unprivileged user, read-only system view.
+# (PrivateTmp still allows the per-skill sandbox tempdirs.)
+DynamicUser=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

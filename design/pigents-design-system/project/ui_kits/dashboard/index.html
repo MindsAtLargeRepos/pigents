@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pigents · Dashboard UI Kit</title>
+
+  <!-- Live design-system stylesheet, lifted verbatim from
+       pigents/dashboard/static/css/pigents.css. -->
+  <link rel="stylesheet" href="../../pigents.css">
+
+  <style>
+    /* Minor adjustments local to this kit demo. */
+    .layout { min-height: 100vh; }
+    .create-panel { margin-bottom: 20px; }
+    .create-panel summary { cursor: pointer; font-weight: 600; color: var(--color-ink); padding: 10px 0; user-select: none; }
+  </style>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="data.js"></script>
+  <script type="text/babel" data-presets="react" src="ui.jsx"></script>
+  <script type="text/babel" data-presets="react" src="AppShell.jsx"></script>
+  <script type="text/babel" data-presets="react" src="pages.jsx"></script>
+
+  <script type="text/babel" data-presets="react">
+    const useAppState = React.useState;
+
+    function App() {
+      const [route, setRoute] = useAppState("agents");
+      const [agentId, setAgentId] = useAppState(null);
+      const [data, setData] = useAppState(() => ({ ...window.PigentsData }));
+
+      const navigate = (r) => { setRoute(r); setAgentId(null); };
+      const openAgent = (id) => { setRoute("agent-detail"); setAgentId(id); };
+
+      const createTask = ({ agent_name, payload }) => {
+        let parsedPayload = {};
+        try { parsedPayload = payload ? JSON.parse(payload) : {}; }
+        catch { parsedPayload = { description: payload }; }
+        const newTask = {
+          id: "t-" + Math.random().toString(16).slice(2, 6) + "-" + Math.random().toString(16).slice(2, 6) + "-" + Math.random().toString(16).slice(2, 6),
+          agent_name,
+          status: "pending",
+          created_at: new Date(),
+          started_at: null,
+          completed_at: null,
+          attempts: 0,
+          result: null,
+          error: null,
+          payload: parsedPayload,
+        };
+        setData((d) => ({ ...d, tasks: [newTask, ...d.tasks] }));
+      };
+
+      const titles = {
+        agents:        "Agents",
+        tasks:         "Tasks",
+        audit:         "Audit Log",
+        messages:      "Messages",
+        "agent-detail": data.agents.find((a) => a.id === agentId)?.name || "Agent",
+      };
+
+      let content;
+      if (route === "agents") {
+        content = <AgentsPage data={data} onOpenAgent={openAgent} />;
+      } else if (route === "agent-detail") {
+        content = <AgentDetailPage data={data} agentId={agentId} onBack={() => navigate("agents")} />;
+      } else if (route === "tasks") {
+        content = <TasksPage data={data} onCreateTask={createTask} />;
+      } else if (route === "audit") {
+        content = <AuditPage data={data} />;
+      } else if (route === "messages") {
+        content = <MessagesPage data={data} />;
+      }
+
+      return (
+        <AppShell route={route} title={titles[route]} onNavigate={navigate}>
+          {content}
+        </AppShell>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
